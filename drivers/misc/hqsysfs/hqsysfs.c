@@ -43,11 +43,13 @@ static HW_INFO(HWID_NFC, nfc);
 static HW_INFO(HWID_FP, fingerprint);
 //static HW_INFO(HWID_TEE,tee);
 static HW_INFO(HWID_PCBA, pcba_config);
+
+#if defined(TARGET_PRODUCT_SELENE)
 static HW_INFO(HWID_PMIC_VERSION, pmic_version);
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 start*/
 static HW_INFO(HWID_AUDIO, audio_PA);
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 end*/
-#if defined(TARGET_PRODUCT_SELENE)
+
 /* Huaqin modify for HQ-147481 by liunianliang at 2021/07/27 start */
 struct pcba_info pcba[] = {
 	{PCBA_K19A_P0_GLOBAL, "PCBA_K19A_P0_GLOBAL"},
@@ -135,6 +137,30 @@ struct pcba_info pcba[] = {
 	{PCBA_K19V_MP_LA, "PCBA_K19V_MP_LA"},
 };
 /* Huaqin modify for HQ-147481 by liunianliang at 2021/07/27 end */
+#elif defined(TARGET_PRODUCT_LANCELOT) || defined(TARGET_PRODUCT_SHIVA)
+struct pcba_info pcba[] = {
+	{PCBA_J19_P0_1_CN, "PCBA_J19_P0-1_CN"},
+	{PCBA_J19_P0_1_INDIA, "PCBA_J19_P0-1_INDIA"},
+	{PCBA_J19_P0_1_GLOBAL, "PCBA_J19_P0-1_GLOBAL"},
+	{PCBA_J19_P1_CN, "PCBA_J19_P1_CN"},
+	{PCBA_J19_P1_INDIA, "PCBA_J19_P1_INDIA"},
+	{PCBA_J19_P1_GLOBAL, "PCBA_J19_P1_GLOBAL"},
+	{PCBA_J19_P2_CN, "PCBA_J19_P2_CN"},
+	{PCBA_J19_P2_INDIA, "PCBA_J19_P2_INDIA"},
+	{PCBA_J19_P2_GLOBAL, "PCBA_J19_P2_GLOBAL"},
+	{PCBA_J19_MP_CN, "PCBA_J19_MP_CN"},
+	{PCBA_J19_MP_CN_SP01T, "PCBA_J19_MP_CN_SP01T"},
+	{PCBA_J19_MP_INDIA, "PCBA_J19_MP_INDIA"},
+	{PCBA_J19_MP_GLOBAL, "PCBA_J19_MP_GLOBAL"},
+	{PCBA_J19A_P0_1_GLOBAL, "PCBA_J19A_P0-1_GLOBAL"},
+	{PCBA_J19A_P1_GLOBAL, "PCBA_J19A_P1_GLOBAL"},
+	{PCBA_J19A_P2_GLOBAL, "PCBA_J19A_P2_GLOBAL"},
+	{PCBA_J19A_MP_GLOBAL, "PCBA_J19A_MP_GLOBAL"},
+	{PCBA_J19P_P2_INDIA, "PCBA_J19P_P2_INDIA"},
+	{PCBA_J19P_MP_INDIA, "PCBA_J19P_MP_INDIA"},
+	{PCBA_J19P_POCO_MP_INDIA, "PCBA_J19P_POCO_MP_INDIA"},
+
+};
 #else
 struct pcba_info pcba[] = {
 
@@ -187,11 +213,15 @@ static struct attribute *huaqin_attrs[] = {
 	&hw_info_nfc.attr,
 	&hw_info_fingerprint.attr,
 	&hw_info_pcba_config.attr,
+#if defined(TARGET_PRODUCT_SELENE)
 	&hw_info_pmic_version.attr,
+#endif
 //	&hw_info_tee.attr,
+#if defined(TARGET_PRODUCT_SELENE)
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 start*/
 	&hw_info_audio_PA.attr,
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 end*/
+#endif
 	NULL
 };
 
@@ -239,8 +269,10 @@ static ssize_t huaqin_show(struct kobject *kobj, struct attribute *a, char *buf)
 		}
 
 		count = sprintf(buf, "%s\n", "PCBA_UNKONW");
+#if defined(TARGET_PRODUCT_SELENE)
 		} else if (HWID_PMIC_VERSION == hw->hw_id) {
 			count = sprintf(buf, "%s\n", "PMIC: MT6358 V1.0");
+#endif
 		} else{
 
 		if (0 == hw->hw_exist) {
@@ -384,9 +416,12 @@ err:
 
 }
 
+#if defined(TARGET_PRODUCT_SELENE)
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 start*/
 static char *audio_pa;
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 end*/
+#endif
+
 int hq_regiser_hw_info(enum hardware_id id, char *device_name)
 {
 	int ret = 0;
@@ -395,6 +430,7 @@ int hq_regiser_hw_info(enum hardware_id id, char *device_name)
 
 	struct hw_info *hw = NULL;
 	struct attribute *attr = huaqin_attrs[iterator];
+
 	if (NULL == device_name) {
 		pr_err("[%s]: device_name does not allow empty\n", __func__);
 		ret = -2;
@@ -422,6 +458,7 @@ int hq_regiser_hw_info(enum hardware_id id, char *device_name)
 				ret = -4;
 				goto err;
 			}
+#if defined(TARGET_PRODUCT_SELENE)
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 start*/
 			switch (id) {
 			case HWID_AUDIO:
@@ -429,6 +466,7 @@ int hq_regiser_hw_info(enum hardware_id id, char *device_name)
 				break;
 			}
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 end*/
+#endif
 
 			switch (hw->hw_id) {
 				/*
@@ -548,6 +586,7 @@ static int __init hq_harware_init(void)
 	return 0;
 }
 
+#if defined(TARGET_PRODUCT_SELENE)
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 start*/
 char *get_audio_pa_vendor(void)
 {
@@ -555,6 +594,7 @@ char *get_audio_pa_vendor(void)
 }
 EXPORT_SYMBOL(get_audio_pa_vendor);
 /*K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 end*/
+#endif
 core_initcall(hq_harware_init);
 MODULE_AUTHOR("KaKa Ni <nigang@huaqin.com>");
 MODULE_DESCRIPTION("Huaqin Hardware Info Driver");

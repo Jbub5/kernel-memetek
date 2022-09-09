@@ -28,9 +28,7 @@ PCBA_CONFIG huaqin_pcba_config = PCBA_UNKNOW;
 //extern char *saved_command_line;
 extern int IMM_GetOneChannelValue(int dwChannel, int data[4], int *rawdata);
 static bool read_pcba_config(void);
-/*K19A HQ-124114 K19A charger of jeita by wangqi at 2021/4/16 start*/
-int hq_selene_pcba_config;
-/*K19A HQ-124114 K19A charger of jeita by wangqi at 2021/4/16 end*/
+
 typedef struct {
 	int voltage_min;
 	int voltage_max;
@@ -38,11 +36,57 @@ typedef struct {
 } board_id_map_t;
 
 #if defined(TARGET_PRODUCT_SELENE)
-
+/*K19A HQ-124114 K19A charger of jeita by wangqi at 2021/4/16 start*/
+int hq_selene_pcba_config;
+/*K19A HQ-124114 K19A charger of jeita by wangqi at 2021/4/16 end*/
 static int selene_pcba_config;
 static int selene_pcba_stage;
 static int selene_pcba_count;
+#elif defined(TARGET_PRODUCT_LANCELOT) || defined(TARGET_PRODUCT_SHIVA)
+static int pcba_config;
+static board_id_map_t PCBA_DETECT_LANCELOT_CN[] = {
+	{130, 225, PCBA_J19_P0_1_CN},
+	{226, 315, PCBA_J19_P1_CN},
+	{316, 405, PCBA_J19_P2_CN},
+	{406, 500, PCBA_J19_MP_CN},
+};
 
+static board_id_map_t PCBA_DETECT_LANCELOT_CN2[] = {
+	{130, 225, PCBA_J19_P0_1_CN},
+	{226, 315, PCBA_J19_P1_CN},
+	{316, 405, PCBA_J19_P2_CN},
+	{406, 500, PCBA_J19_MP_CN_SP01T},
+};
+
+static board_id_map_t PCBA_DETECT_LANCELOT_INDIA[] = {
+	{130, 225, PCBA_J19_P0_1_INDIA},
+	{226, 315, PCBA_J19_P1_INDIA},
+	{316, 405, PCBA_J19_P2_INDIA},
+	{406, 500, PCBA_J19_MP_INDIA},
+};
+
+static board_id_map_t PCBA_DETECT_LANCELOT_GLOBAL[] = {
+	{130, 225, PCBA_J19_P0_1_GLOBAL},
+	{226, 315, PCBA_J19_P1_GLOBAL},
+	{316, 405, PCBA_J19_P2_GLOBAL},
+	{406, 500, PCBA_J19_MP_GLOBAL},
+};
+
+static board_id_map_t PCBA_DETECT_LANCELOTNFC_GLOBAL[] = {
+	{130, 225, PCBA_J19A_P0_1_GLOBAL},
+	{226, 315, PCBA_J19A_P1_GLOBAL},
+	{316, 405, PCBA_J19A_P2_GLOBAL},
+	{406, 500, PCBA_J19A_MP_GLOBAL},
+};
+
+static board_id_map_t PCBA_DETECT_POCO_GLOBAL[] = {
+	{316, 405, PCBA_J19P_P2_INDIA},
+	{406, 500, PCBA_J19P_MP_INDIA},
+};
+
+static board_id_map_t PCBA_DETECT_POCO_INDIA[] = {
+	{406, 500, PCBA_J19P_POCO_MP_INDIA},
+};
 #else
 static const board_id_map_t board_id_map[] = {
 	{130, 225, PCBA_J15S_P0_CN},
@@ -135,9 +179,110 @@ static bool read_pcba_config_k19a(void)
 	printk("[%s]: huaqin_pcba_config = %d\n", __func__, huaqin_pcba_config);
 	return true;
 }
+#elif defined(TARGET_PRODUCT_LANCELOT) || defined(TARGET_PRODUCT_SHIVA)
+static int __init get_pcba_config(char *p)
+{
+	char pcba[10];
 
+	strlcpy(pcba, p, sizeof(pcba));
+
+	printk("[%s]: pcba = %s\n", __func__, pcba);
+
+	pcba_config = pcba[0] - '0';
+
+	return 0;
+}
+
+early_param("pcba_config", get_pcba_config);
+
+static bool read_pcba_config_j19(void)
+{
+	int ret = 0;
+	int i = 0, map_size = 0;
+	int auxadc_voltage = 0;
+
+	struct iio_channel *channel;
+	struct device_node *board_id_node;
+	struct platform_device *board_id_dev;
+	board_id_map_t *board_id_map;
+
+	board_id_node = of_find_node_by_name(NULL, "board_id");
+	if (board_id_node == NULL) {
+		pr_err("[%s] find board_id node fail \n", __func__);
+		return false;
+	} else
+		pr_err("[%s] find board_id node success %s \n", __func__, board_id_node->name);
+
+	board_id_dev = of_find_device_by_node(board_id_node);
+	if (board_id_dev == NULL) {
+		pr_err("[%s] find board_id dev fail \n", __func__);
+		return false;
+	} else
+		pr_err("[%s] find board_id dev success %s \n", __func__, board_id_dev->name);
+
+	channel = iio_channel_get(&(board_id_dev->dev), "board_id-channel");
+	if (IS_ERR(channel)) {
+		ret = PTR_ERR(channel);
+		pr_err("[%s] iio channel not found %d\n", __func__, ret);
+		return false;
+	} else
+		pr_err("[%s] get channel success\n", __func__);
+
+	if (channel != NULL)
+		ret = iio_read_channel_processed(channel, &auxadc_voltage);
+	else {
+		pr_err("[%s] no channel to processed \n", __func__);
+		return false;
+	}
+
+	if (ret < 0) {
+		pr_err("[%s] IIO channel read failed %d \n", __func__, ret);
+		return false;
+	} else {
+		pr_err("[%s] auxadc_voltage is %d\n", __func__, auxadc_voltage);
+		board_id.voltage = auxadc_voltage * 1500 / 4096;
+		pr_err("[%s] board_id_voltage is %d\n", __func__, board_id.voltage);
+	}
+	board_id_map = PCBA_DETECT_LANCELOT_CN;
+
+	pr_err("[%s] read_pcba_config board_id.voltage: %d\n", __func__, board_id.voltage);
+	if (pcba_config == PCBA_J19_CN) {
+		board_id_map = PCBA_DETECT_LANCELOT_CN;
+		map_size = sizeof(PCBA_DETECT_LANCELOT_CN)/sizeof(board_id_map_t);
+	} else if (pcba_config == PCBA_J19_CN_SP10T) {
+		board_id_map = PCBA_DETECT_LANCELOT_CN2;
+		map_size = sizeof(PCBA_DETECT_LANCELOT_CN2)/sizeof(board_id_map_t);
+	} else if (pcba_config == PCBA_J19_INDIA) {
+		board_id_map = PCBA_DETECT_LANCELOT_INDIA;
+		map_size = sizeof(PCBA_DETECT_LANCELOT_INDIA)/sizeof(board_id_map_t);
+	} else if (pcba_config == PCBA_J19_GLOBAL) {
+		board_id_map = PCBA_DETECT_LANCELOT_GLOBAL;
+		map_size = sizeof(PCBA_DETECT_LANCELOT_GLOBAL)/sizeof(board_id_map_t);
+	} else if (pcba_config == PCBA_J19A_GLOBAL) {
+		board_id_map = PCBA_DETECT_LANCELOTNFC_GLOBAL;
+		map_size = sizeof(PCBA_DETECT_LANCELOTNFC_GLOBAL)/sizeof(board_id_map_t);
+	} else if (pcba_config == PCBA_J19P_INDIA) {
+		board_id_map = PCBA_DETECT_POCO_GLOBAL;
+		map_size = sizeof(PCBA_DETECT_POCO_GLOBAL)/sizeof(board_id_map_t);
+	} else if (pcba_config == PCBA_J19P_POCO_INDIA) {
+		board_id_map = PCBA_DETECT_POCO_INDIA;
+		map_size = sizeof(PCBA_DETECT_POCO_INDIA)/sizeof(board_id_map_t);
+	}
+	/*Cause we only have just one version,so its just one version */
+	while (i < map_size) {
+		if ((board_id.voltage >= board_id_map[i].voltage_min) && (board_id.voltage < board_id_map[i].voltage_max)) {
+			huaqin_pcba_config = board_id_map[i].version;
+			break;
+		}
+		i++;
+	}
+	if (i >= map_size) {
+		huaqin_pcba_config = PCBA_UNKNOW;
+	}
+	pr_err("[%s] read_pcba_config huaqin_pcba_config: 0x%x\n", __func__, huaqin_pcba_config);
+	return true;
+}
 #else
-
 static bool read_pcba_config(void)
 {
 	int ret = 0;
@@ -285,9 +430,12 @@ static int board_id_probe(struct platform_device *pdev)
 
 #if defined(TARGET_PRODUCT_SELENE)
 	read_pcba_config_k19a();
+#elif defined(TARGET_PRODUCT_LANCELOT) || defined(TARGET_PRODUCT_SHIVA)
+	read_pcba_config_j19();
 #else
 	read_pcba_config();
 #endif
+
 	return 0;
 }
 

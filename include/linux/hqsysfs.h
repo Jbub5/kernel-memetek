@@ -49,9 +49,11 @@ enum hardware_id{
 	HWID_SUB_LCM,
 	HWID_BIAS_IC,
 	HWID_CTP,
+#if defined(TARGET_PRODUCT_SELENE)
 /* K19A BSP.Audio bring up second PA by zhagpeng at 2021/3/5 start*/
 	HWID_AUDIO,
 /* K19A BSP.Audio bring up second PA by zhagpeng at 2021/3/5 end*/
+#endif
 
 	HWID_MAIN_CAM = 0x30,
 	HWID_MAIN_CAM_2,
@@ -92,7 +94,9 @@ enum hardware_id{
 
 	HWID_SUMMARY = 0xF0,
 	HWID_VER,
+#if defined(TARGET_PRODUCT_SELENE)
 	HWID_PMIC_VERSION,
+#endif
 	HWID_END
 };
 

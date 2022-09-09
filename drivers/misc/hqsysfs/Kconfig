@@ -1,10 +1,17 @@
 config TARGET_PRODUCT_SELENE
   bool "selene"
-  default y
+  default y if TARGET_PRODUCT_SELENECOMMON
+
+config TARGET_PRODUCT_LANCELOT
+  bool "lancelot"
+  default y if TARGET_PRODUCT_LANCELOTCOMMON
+
+config TARGET_PRODUCT_
+  bool "merlin"
+  default y if TARGET_PRODUCT_MERLINCOMMON
 
 config HQ_SYSFS_SUPPORT
   bool "Enable Huaqin Sysfs Driver"
   default n
   help
     Huaqin Sysfs information driver includes specific information about hardware info and other info for HQ tools
-
