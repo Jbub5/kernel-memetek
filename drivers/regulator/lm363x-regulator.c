@@ -59,7 +59,9 @@ static const int ldo_cont_enable_time[] = {
 
 static int lm363x_regulator_enable_time(struct regulator_dev *rdev)
 {
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	struct lm363x_regulator *lm363x_regulator = rdev_get_drvdata(rdev);
+#endif
 	enum lm363x_regulator_id id = rdev_get_id(rdev);
 	u8 val, addr, mask;
 
@@ -275,7 +277,9 @@ static int lm363x_regulator_of_get_enable_gpio(struct device_node *np, int id)
 	case LM3627X_LDO_POS:
 	case LM3632_LDO_POS:
 		return of_get_named_gpio(np, "ti,lcm-en1-gpios", 0);
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	case LM3627X_LDO_NEG:
+#endif
 	case LM3632_LDO_NEG:
 		return of_get_named_gpio(np, "ti,lcm-en2-gpios", 0);
 	default:
