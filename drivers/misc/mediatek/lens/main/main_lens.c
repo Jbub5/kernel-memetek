@@ -90,8 +90,10 @@ static struct stAF_OisPosInfo OisPosInfo;
 static struct stAF_DrvList g_stAF_DrvList[MAX_NUM_OF_LENS] = {
 	{1, AFDRV_DW9718TAF, DW9718TAF_SetI2Cclient, DW9718TAF_Ioctl,
 	 DW9718TAF_Release, DW9718TAF_GetFileName, NULL},
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	{1, AFDRV_GT9772AF, GT9772AF_SetI2Cclient, GT9772AF_Ioctl,
 	 GT9772AF_Release, GT9772AF_GetFileName, NULL},
+#endif
 	{1, AFDRV_AK7371AF, AK7371AF_SetI2Cclient, AK7371AF_Ioctl,
 	 AK7371AF_Release, AK7371AF_GetFileName, NULL},
 	{1, AFDRV_BU6424AF, BU6424AF_SetI2Cclient, BU6424AF_Ioctl,
@@ -313,9 +315,11 @@ void AFRegulatorCtrl(int Stage)
 					regVCAMAF =
 					regulator_get(lens_device, "vcamio");
 				}
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 				#elif defined(CONFIG_MACH_MT6877) || defined(CONFIG_MACH_MT6781)
 				regVCAMAF =
 					regulator_get(lens_device, "rt5133-ldo3");
+#endif
 				#elif defined(CONFIG_MACH_MT6885) || defined(CONFIG_MACH_MT6893)
 				if (strncmp(CONFIG_ARCH_MTK_PROJECT,
 					"k6885v1_64_alpha", 16) == 0) {
@@ -898,6 +902,7 @@ static int AF_i2c_probe(struct i2c_client *client,
 	CN3927AFJ19_SwitchToPowerDown(g_pstAF_I2Cclient, true); /* Power down mode */
 #endif
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
  /* Power on vldo28 in advance .
 *  To set GT9764AF  chip power down.
 * If chip is not in power down status,when vldo28 is power on, the chip will cause 0.3ma leakage.
@@ -906,6 +911,7 @@ static int AF_i2c_probe(struct i2c_client *client,
 	AFRegulatorCtrl(0);
 	AFRegulatorCtrl(1);
 	GT9764AF_SwitchToPowerDown(g_pstAF_I2Cclient);
+#endif
 	LOG_INF("Attached!!\n");
 
 	return 0;

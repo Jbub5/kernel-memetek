@@ -29,9 +29,11 @@
 #include <linux/compat.h>
 #endif
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 /* kernel standard for PMIC*/
 #if !defined(CONFIG_MTK_LEGACY)
 #include <linux/regulator/consumer.h>
+#endif
 #endif
 
 /* OIS/EIS Timer & Workqueue */
@@ -106,6 +108,7 @@ static struct cdev *g_pAF_CharDrv;
 static struct class *actuator_class;
 static struct device *lens_device;
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 /* PMIC */
 #if !defined(CONFIG_MTK_LEGACY)
 static struct regulator *regVCAMAF;
@@ -231,6 +234,7 @@ static void AFRegulatorCtrl(int Stage)
 		}
 	}
 }
+#endif
 #endif
 
 void SUB2AF_PowerDown(void)
@@ -466,13 +470,20 @@ static int AF_Open(struct inode *a_pstInode, struct file *a_pstFile)
 {
 	LOG_INF("Start\n");
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	spin_lock(&g_AF_SpinLock);
+#endif
 	if (g_s4AF_Opened) {
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 		spin_unlock(&g_AF_SpinLock);
+#endif
 		LOG_INF("The device is opened\n");
 		return -EBUSY;
 	}
 
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	spin_lock(&g_AF_SpinLock);
+#endif
 	g_s4AF_Opened = 1;
 	spin_unlock(&g_AF_SpinLock);
 

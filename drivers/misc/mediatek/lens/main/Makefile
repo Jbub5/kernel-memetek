@@ -119,7 +119,9 @@ ifeq ($(CONFIG_MTK_LENS_CN3927AF_J19_SUPPORT), y)
   obj-y  += common/cn3927af_j19/
 endif
 obj-y  += common/ak7371af/
+ifeq ($(CONFIG_TARGET_PRODUCT_SELENECOMMON), y)
 obj-y  += common/gt9772af/
+endif
 ifeq ($(CONFIG_MTK_LENS_BU63165AF_SUPPORT), y)
   obj-y  += common/bu63165af/
 else

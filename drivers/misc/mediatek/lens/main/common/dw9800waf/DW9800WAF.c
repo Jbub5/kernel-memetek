@@ -244,7 +244,11 @@ static inline int setAFMacro(unsigned long a_u4Position)
 }
 
 /* ////////////////////////////////////////////////////////////// */
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 long DW9800WAF_Ioctl_Main(struct file *a_pstFile,
+#else
+long DW9800WAF_Ioctl(struct file *a_pstFile,
+#endif
 		unsigned int a_u4Command, unsigned long a_u4Param)
 {
 	long i4RetValue = 0;
@@ -281,7 +285,11 @@ long DW9800WAF_Ioctl_Main(struct file *a_pstFile,
 /* 2.Shut down the device on last close. */
 /* 3.Only called once on last time. */
 /* Q1 : Try release multiple times. */
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 int DW9800WAF_Release_Main(struct inode *a_pstInode, struct file *a_pstFile)
+#else
+int DW9800WAF_Release(struct inode *a_pstInode, struct file *a_pstFile)
+#endif
 {
 	LOG_INF("Start\n");
 
@@ -301,7 +309,11 @@ int DW9800WAF_Release_Main(struct inode *a_pstInode, struct file *a_pstFile)
 	return 0;
 }
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 int DW9800WAF_SetI2Cclient_Main(struct i2c_client *pstAF_I2Cclient,
+#else
+int DW9800WAF_SetI2Cclient(struct i2c_client *pstAF_I2Cclient,
+#endif
 		spinlock_t *pAF_SpinLock, int *pAF_Opened)
 {
 	g_pstAF_I2Cclient = pstAF_I2Cclient;
@@ -311,7 +323,11 @@ int DW9800WAF_SetI2Cclient_Main(struct i2c_client *pstAF_I2Cclient,
 	return 1;
 }
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 int DW9800WAF_GetFileName_Main(unsigned char *pFileName)
+#else
+int DW9800WAF_GetFileName(unsigned char *pFileName)
+#endif
 {
 	#if SUPPORT_GETTING_LENS_FOLDER_NAME
 	char FilePath[256];

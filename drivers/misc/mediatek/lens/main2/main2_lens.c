@@ -29,9 +29,11 @@
 #include <linux/compat.h>
 #endif
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 /* kernel standard for PMIC*/
 #if !defined(CONFIG_MTK_LEGACY)
 #include <linux/regulator/consumer.h>
+#endif
 #endif
 
 /* OIS/EIS Timer & Workqueue */
@@ -128,6 +130,7 @@ static struct cdev *g_pAF_CharDrv;
 static struct class *actuator_class;
 static struct device *lens_device;
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 /* PMIC */
 #if !defined(CONFIG_MTK_LEGACY)
 static struct regulator *regVCAMAF;
@@ -263,6 +266,7 @@ static void AFRegulatorCtrl(int Stage)
 		}
 	}
 }
+#endif
 #endif
 
 #ifdef CONFIG_MACH_MT6765
