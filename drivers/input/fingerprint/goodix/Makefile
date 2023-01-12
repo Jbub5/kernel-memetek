@@ -22,6 +22,8 @@ subdir-ccflags-y += -I$(srctree)/drivers/spi/trustzone/spi/Tlspi/inc
 	include $(srctree)/drivers/misc/mediatek/gud/Makefile.include
 endif
 
-obj-$(CONFIG_GOODIX_FINGERPRINT) += gf_spi_tee.o gf_spi_factory.o
-
-
+ifeq ($(CONFIG_TARGET_PRODUCT_SELENECOMMON),y)
+obj-$(CONFIG_GOODIX_FINGERPRINT)	+= gf_spi_tee.o gf_spi_factory.o
+else
+obj-y += gf_spi_tee.o gf_spi_factory.o
+endif

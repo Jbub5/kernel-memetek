@@ -91,7 +91,11 @@
 //#define FPC1021_CHIP 0x0210
 //#define FPC1021_CHIP_MASK_SENSOR_TYPE 0xfff0
 #define FPC1022_CHIP 0x1000
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 #define FPC1022_CHIP_MASK_SENSOR_TYPE 0xf000
+#else
+#define FPC1022_CHIP_MASK_SENSOR_TYPE 0xff00
+#endif
 
 #define GPIO_GET(pin) __gpio_get_value(pin)	//get input pin value
 
@@ -137,6 +141,10 @@ struct fpc1022_data {
 	struct pinctrl_state *st_rst_l;
 	struct pinctrl_state *st_rst_h;
 	//struct pinctrl_state *pins_miso_spi;
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	struct pinctrl_state *st_spi_cs_l;
+	struct pinctrl_state *st_spi_cs_h;
+#endif
 
 	struct input_dev *idev;
 	char idev_name[32];
@@ -657,7 +665,27 @@ static int fpc1022_platform_probe(struct platform_device *pldev)
 	if (IS_ERR(fpc1022->st_rst_l)) {
 		ret = PTR_ERR(fpc1022->st_rst_l);
 		dev_err(dev, "pinctrl err, rst_low\n");
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 		goto err_lookup_state;
+#endif
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+
+
+	fpc1022->st_spi_cs_h = pinctrl_lookup_state(fpc1022->pinctrl, "spi_cs_high");
+	if (IS_ERR(fpc1022->st_spi_cs_h)) {
+		ret = PTR_ERR(fpc1022->st_spi_cs_h);
+		goto err_lookup_state;
+	}
+	fpc1022->st_spi_cs_l = pinctrl_lookup_state(fpc1022->pinctrl, "spi_cs_low");
+	if (IS_ERR(fpc1022->st_spi_cs_l)) {
+		ret = PTR_ERR(fpc1022->st_spi_cs_l);
+		goto err_lookup_state;
+	}
+
+	mdelay(10);
+	//set cs from gpio mode to spi mode
+	pinctrl_select_state(fpc1022->pinctrl, fpc1022->st_spi_cs_h);
+#endif
 	}
 	fpc1022_get_irqNum(fpc1022);
 
@@ -748,10 +776,10 @@ static int fpc1022_platform_probe(struct platform_device *pldev)
 		goto err_create_sysfs;
 	}
 
-	#ifdef CONFIG_HQ_SYSFS_SUPPORT
+#ifdef CONFIG_HQ_SYSFS_SUPPORT
 	dev_info(dev, "%s hq_regiser_hw_info\n", __func__);
 	hq_regiser_hw_info(HWID_FP, "FPC");
-	#endif
+#endif
 
 	hw_reset(fpc1022);
 	dev_info(dev, "%s: ok\n", __func__);

@@ -314,12 +314,30 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 		gf_debug(ERR_LOG, "%s can't find fingerprint pinctrl reset_high\n", __func__);
 		return ret;
 	}
+
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	gf_dev->pins_spi_cs_high = pinctrl_lookup_state(gf_dev->pinctrl_gpios, "spi_cs_high");
+	if (IS_ERR(gf_dev->pins_spi_cs_high)) {
+		ret = PTR_ERR(gf_dev->pins_spi_cs_high);
+		gf_debug(ERR_LOG, "%s can't find fingerprint pinctrl spi_cs_high\n", __func__);
+		return ret;
+	}
+
+	gf_dev->pins_spi_cs_low = pinctrl_lookup_state(gf_dev->pinctrl_gpios, "spi_cs_low");
+	if (IS_ERR(gf_dev->pins_spi_cs_low)) {
+		ret = PTR_ERR(gf_dev->pins_spi_cs_low);
+		gf_debug(ERR_LOG, "%s can't find fingerprint pinctrl spi_cs_low\n", __func__);
+		return ret;
+	}
+#endif
+
 	gf_dev->pins_reset_low = pinctrl_lookup_state(gf_dev->pinctrl_gpios, "reset_low");
 	if (IS_ERR(gf_dev->pins_reset_low)) {
 		ret = PTR_ERR(gf_dev->pins_reset_low);
 		gf_debug(ERR_LOG, "%s can't find fingerprint pinctrl reset_low\n", __func__);
 		return ret;
 	}
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	gf_dev->pins_spi_mode = pinctrl_lookup_state(gf_dev->pinctrl_gpios, "spi_mode");
 	if (IS_ERR(gf_dev->pins_spi_mode)) {
 		ret = PTR_ERR(gf_dev->pins_spi_mode);
@@ -327,6 +345,7 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 		return ret;
 	}
 	pinctrl_select_state(gf_dev->pinctrl_gpios, gf_dev->pins_spi_mode);
+#endif
 
 	gf_debug(DEBUG_LOG, "%s, get pinctrl success!\n", __func__);
 #endif
@@ -725,13 +744,17 @@ static ssize_t gf_write(struct file *filp, const char __user *buf,
 static irqreturn_t gf_irq(int irq, void *handle)
 {
 	struct gf_device *gf_dev = (struct gf_device *)handle;
-//	FUNC_ENTRY();
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	FUNC_ENTRY();
+#endif
 
 	__pm_wakeup_event(&fp_wakesrc, WAKELOCK_HOLD_TIME);
 	gf_netlink_send(gf_dev, GF_NETLINK_IRQ);
 	gf_dev->sig_count++;
 
-//	FUNC_EXIT();
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	FUNC_EXIT();
+#endif
 	return IRQ_HANDLED;
 }
 
@@ -895,15 +918,22 @@ static long gf_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 		}
 
 		//K19A code for HQ-124340 by shicheng at 2021.5.24 start
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 		if (GF_KEY_HOME_DOUBLE_CLICK== gf_key.key) {
 			key_input = GF_KEY_INPUT_DOUBLE;
+#else
+		if (GF_KEY_HOME == gf_key.key) {
+			key_input = GF_KEY_INPUT_HOME;
+#endif
 		} else if (GF_KEY_POWER == gf_key.key) {
 			key_input = GF_KEY_INPUT_HOME;
 		} else if (GF_KEY_CAMERA == gf_key.key) {
 			key_input = GF_KEY_INPUT_CAMERA;
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 		} else if (GF_KEY_HOME == gf_key.key) {
 			key_input = GF_KEY_INPUT_HOME;
-		}else {
+#endif
+		} else {
 			/* add special key define */
 			key_input = gf_key.key;
 		}
@@ -911,10 +941,12 @@ static long gf_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 		gf_debug(ERR_LOG, "%s: received key event[%d], key=%d, value=%d\n",
 				__func__, key_input, gf_key.key, gf_key.value);
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 		if(GF_KEY_HOME_DOUBLE_CLICK == gf_key.key){
 			input_report_key(gf_dev->input, key_input, gf_key.value);
 		    input_sync(gf_dev->input);
 		}
+#endif
 
 		if ((GF_KEY_POWER == gf_key.key || GF_KEY_CAMERA == gf_key.key) && (gf_key.value == 1)) {
 			input_report_key(gf_dev->input, key_input, 1);
@@ -923,12 +955,12 @@ static long gf_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 			input_sync(gf_dev->input);
 		}
 
-		if ((GF_KEY_HOME == gf_key.key)) {
+		if (GF_KEY_HOME == gf_key.key) {
 		    input_report_key(gf_dev->input, key_input, gf_key.value);
 		    input_sync(gf_dev->input);
 		}
 		//K19A code for HQ-124340 by shicheng at 2021.5.24 end
-            
+
 		break;
 
 	case GF_IOC_NAV_EVENT:
@@ -2086,7 +2118,14 @@ static int gf_probe(struct spi_device *spi)
 
 	/*enable the power*/
 	pr_err("%s %d now get dts info done!", __func__, __LINE__);
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	mdelay(10);
+#endif
 	gf_hw_power_enable(gf_dev, 1);
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	//set cs pin to cs mode
+	pinctrl_select_state(gf_dev->pinctrl_gpios, gf_dev->pins_spi_cs_high);
+#endif
 	gf_bypass_flash_gpio_cfg();
 	pr_err("%s %d now enable spi clk API", __func__, __LINE__);
 	gf_spi_clk_enable(gf_dev, 1);
@@ -2112,10 +2151,15 @@ static int gf_probe(struct spi_device *spi)
 	gf_spi_read_bytes(gf_dev, 0x0000, 4, rx_test);
 	pr_err("%s rx_test chip id:0x%x 0x%x 0x%x 0x%x \n", __func__, rx_test[0], rx_test[1], rx_test[2], rx_test[3]);
 	if (1) {
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 		if (((rx_test[0] != 0x07) || (rx_test[3] != 0x25)) && ((rx_test[0] != 0x08) || (rx_test[3] != 0x25)) && ((rx_test[0] != 0x10) || (rx_test[3] != 0x25))) {
+#else
+		if (((rx_test[0] != 0x04) || (rx_test[3] != 0x25)) && ((rx_test[0] != 0x03) || (rx_test[3] != 0x25))) {
+#endif
 			goodix_fp_exist = false;
 			gf_debug(ERR_LOG, "%s, get goodix FP sensor chipID fail!!\n", __func__);
 			//goto err_readid;
+
 			//workaround to solve two spi device
 			pr_err("%s cannot find the sensor,now exit\n", __func__);
 			if (gf_dev->pinctrl_gpios) {
@@ -2232,8 +2276,10 @@ static int gf_probe(struct spi_device *spi)
 
 	__set_bit(EV_KEY, gf_dev->input->evbit);
 	__set_bit(GF_KEY_INPUT_HOME, gf_dev->input->keybit);
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	//K19A code for HQ-124340 by shicheng at 2021.5.24 start
 	__set_bit(GF_KEY_INPUT_DOUBLE, gf_dev->input->keybit);
+#endif
 	__set_bit(GF_KEY_INPUT_MENU, gf_dev->input->keybit);
 	__set_bit(GF_KEY_INPUT_BACK, gf_dev->input->keybit);
 	__set_bit(GF_KEY_INPUT_POWER, gf_dev->input->keybit);
@@ -2250,9 +2296,11 @@ static int gf_probe(struct spi_device *spi)
 	//__set_bit(GF_KEY_INPUT_KPENTER, gf_dev->input->keybit);
 
 	gf_dev->input->name = GF_INPUT_NAME;
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	gf_dev->input->id.vendor  = 0x0666;
 	gf_dev->input->id.product = 0x0888;
 	//K19A code for HQ-124340 by shicheng at 2021.5.24 end
+#endif
 	if (input_register_device(gf_dev->input)) {
 		gf_debug(ERR_LOG, "%s, Failed to register input device.\n", __func__);
 		status = -ENODEV;
@@ -2431,7 +2479,11 @@ static int __init gf_init(void)
 	FUNC_EXIT();
 	return status;
 }
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 late_initcall(gf_init);
+#else
+module_init(gf_init);
+#endif
 
 static void __exit gf_exit(void)
 {
