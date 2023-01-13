@@ -75,7 +75,41 @@ typedef struct HQ_IMGSENSOR_HQ_REGISTER_INFO {
  * should to be modified before factory P1 node. Need to add
  * < sunny_8856_i > < ofilm_8856_i >
  ************************************************************************/
-#if defined(SELENE_MSM_CAMERA_HW_INFO)
+#if defined(MERLIN_MSM_CAMERA_HW_INFO)
+#define MAX_SENSOR_NAME_SIZE 30
+#define MAX_HW_REG_NAME_SIZE 20
+#undef  MAX_VENDOR_COUNT
+#define MAX_VENDOR_COUNT 5
+#define MAX_IMGSENSOR_NUM 5
+HQ_IMGSENSOR_HQ_REGISTER_INFO cam_str_buff[MAX_IMGSENSOR_NUM][MAX_VENDOR_COUNT] = {
+	{
+		{"s5kgm1sp_mipi_raw", "ofilm_s5kgm1sp_i", HWID_SUB_CAM_2},
+		{"s5kgm1sp_sunny_mipi_raw", "sunny_s5kgm1sp_ii", HWID_SUB_CAM_2},
+	},
+	{
+		{"ov13b10_mipi_raw", "ofilm_ov13b10_i", HWID_SUB_CAM},
+		{"ov13b10_sunny_mipi_raw", "sunny_ov13b10_ii", HWID_SUB_CAM},
+	},
+	{
+		{"s5k4h7yx_mipi_raw", "ofilm_s5k4h7yx_i", HWID_MAIN_CAM},
+		{"s5k4h7yx_sunny_mipi_raw", "sunny_s5k4h7yx_ii", HWID_MAIN_CAM},
+	},
+	{
+		{"gc02m1_mipi_raw", "ofilm_gc02m1_i", HWID_MAIN_CAM_2},
+		{"gc02m1_sunny_mipi_raw", "sunny_gc02m1_ii", HWID_MAIN_CAM_2},
+		{"ov2180_mipi_raw", "ofilm_ov2180_i", HWID_MAIN_CAM_2},
+		{"ov2180_sunny_mipi_raw", "sunny_ov2180_ii", HWID_MAIN_CAM_2},
+	},
+	{
+		{"s5k5e9_mipi_raw", "ofilm_s5k5e9_i", HWID_MAIN_CAM_3},
+		{"s5k5e9_sunny_mipi_raw", "sunny_s5k5e9_ii", HWID_MAIN_CAM_3},
+		{"gc02m1_macro_mipi_raw", "ofilm_gc02m1_i", HWID_MAIN_CAM_3},
+		{"gc02m1_macro_sunny_mipi_raw", "sunny_gc02m1_ii", HWID_MAIN_CAM_3},
+		{"ov2680_sunny_mipi_raw", "sunny_ov2680_ii", HWID_MAIN_CAM_3},
+	}
+};
+
+#elif defined(LANCELOT_MSM_CAMERA_HW_INFO) || defined(GALAHAD_MSM_CAMERA_HW_INFO) || defined(SELENE_MSM_CAMERA_HW_INFO)
 #define MAX_SENSOR_NAME_SIZE 30
 #define MAX_HW_REG_NAME_SIZE 20
 #undef  MAX_VENDOR_COUNT

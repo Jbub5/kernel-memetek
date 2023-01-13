@@ -253,6 +253,14 @@
 #define S5KJD1_SENSOR_ID                        0x3841
 #define S5K2LQSX_SENSOR_ID                      0x2c1a
 #define S5K4H7_SENSOR_ID                        0x487B
+#define S5K4H7YX_SENSOR_ID                      0x487B
+#define S5K4H7YX_SUNNY_SENSOR_ID                0x487C
+#define S5K4H7YX_SENSOR_INDIA_ID 0x4882
+#define S5K4H7YX_SUNNY_SENSOR_INDIA_ID   0x4883
+#define S5K4H7YX_OFILM_FRONT_SENSOR_ID          0x487D
+#define S5K4H7YX_OFILM_ULTRA_SENSOR_ID          0x487E
+#define S5K4H7YX_QTECH_FRONT_SENSOR_ID          0x4880
+#define S5K4H7YX_QTECH_ULTRA_SENSOR_ID          0x4881
 #define S5K4H7YXSUB_SENSOR_ID                   0x487A
 #define S5K4H7YX_SENSOR_ID                      0x487B
 #define S5K4H7YX_SUNNY_SENSOR_ID                0x487C
@@ -347,6 +355,7 @@
 /*GC*/
 #define GC5035_OFILM_SENSOR_ID                        0x5035
 #define GC5035_QTECH_SENSOR_ID                        0x5036
+#define GC5035_SENSOR_ID                        0x5035
 #define GC2375_SENSOR_ID                        0x2375
 #define GC2375H_SENSOR_ID                       0x2375
 #define GC2375SUB_SENSOR_ID                     0x2376
@@ -625,6 +634,16 @@
 #define SENSOR_DRVNAME_MT9V113_YUV              "mt9v113_yuv"
 #define SENSOR_DRVNAME_MT9T113_MIPI_YUV         "mt9t113_mipi_yuv"
 /*GC*/
+#define SENSOR_DRVNAME_GC5035_OFILM_MIPI_RAW    "gc5035_ofilm_mipi_raw"
+#define SENSOR_DRVNAME_GC5035_QTECH_MIPI_RAW    "gc5035_qtech_mipi_raw"
+#define SENSOR_DRVNAME_GC02M1_MIPI_RAW          "gc02m1_mipi_raw"
+#define SENSOR_DRVNAME_GC02M1_SUNNY_MIPI_RAW    "gc02m1_sunny_mipi_raw"
+#define SENSOR_DRVNAME_GC02M1_MACRO_MIPI_RAW          "gc02m1_macro_mipi_raw"
+#define SENSOR_DRVNAME_GC02M1_MACRO_SUNNY_MIPI_RAW    "gc02m1_macro_sunny_mipi_raw"
+#define SENSOR_DRVNAME_GC02M1_MIPI_RAW_FACTORY  "gc02m1_mipi_raw_factory"
+#define SENSOR_DRVNAME_GC02M1_SUNNY_MIPI_RAW_FACTORY  "gc02m1_sunny_mipi_raw_factory"
+#define SENSOR_DRVNAME_GC02M1_MACRO_MIPI_RAW_FACTORY  "gc02m1_macro_mipi_raw_factory"
+#define SENSOR_DRVNAME_GC02M1_MACRO_SUNNY_MIPI_RAW_FACTORY  "gc02m1_macro_sunny_mipi_raw_factory"
 #define SENSOR_DRVNAME_GC02M0_MIPI_RAW          "gc02m0_mipi_raw"
 #define SENSOR_DRVNAME_GC5035_MIPI_RAW          "gc5035_mipi_raw"
 #define SENSOR_DRVNAME_GC5035_OFILM_MIPI_RAW    "gc5035_ofilm_mipi_raw"
