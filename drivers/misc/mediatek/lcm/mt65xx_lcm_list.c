@@ -48,6 +48,31 @@ struct LCM_DRIVER *lcm_driver_list[] = {
 	&es6311_anx6585_zigzag_wxga_lcm_drv,
 #endif
 
+#if defined(FT8719_FHDP_DSI_VDO_HUAXING_J19)
+	&ft8719_fhdp_dsi_vdo_huaxing_j19_lcm_drv,
+#endif
+#if defined(NT36672A_FHDP_DSI_VDO_TIANMA_J19)
+	&nt36672A_fhdp_dsi_vdo_tianma_j19_lcm_drv,
+#endif
+#if defined(NT36672A_FHDP_DSI_VDO_DIJING_J19)
+	&nt36672A_fhdp_dsi_vdo_dijing_j19_lcm_drv,
+#endif
+#if defined(NT36672D_FHDP_DSI_VDO_DIJING_J19)
+	&nt36672D_fhdp_dsi_vdo_dijing_j19_lcm_drv,
+#endif
+#if defined(NT36672A_FHDP_DSI_VDO_TIANMA_G6)
+	&nt36672A_fhdp_dsi_vdo_tianma_lcm_drv_G6,
+#endif
+#if defined(FT8719_FHDP_DSI_VDO_XINLI)
+	&ft8719_fhdp_dsi_vdo_xinli_lcm_drv,
+#endif
+#if defined(NT36672A_FHDP_DSI_VDO_TIANMA)
+	&nt36672A_fhdp_dsi_vdo_tianma_lcm_drv,
+#endif
+#if defined(NT36672D_FHDP_DSI_VDO_TIANMA)
+    &nt36672D_fhdp_dsi_vdo_tianma_lcm_drv,
+#endif
+
 #if defined(OTM1284A_HD720_DSI_VDO_TM)
 	&otm1284a_hd720_dsi_vdo_tm_lcm_drv,
 #endif
