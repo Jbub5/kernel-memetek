@@ -145,3 +145,6 @@ obj-$(CONFIG_SND_SOC_AW87559) += aw87559/
 #K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 start
 obj-$(CONFIG_SND_SOC_FS16XX) += fs1815n/
 #K19A code for WXYFB-1001 by zhangpeng at 2021.3.19 end
+
+#for AWINIC AW87519 Smart K PA
+obj-$(CONFIG_SND_SOC_AW87519) += aw87519_audio.o
