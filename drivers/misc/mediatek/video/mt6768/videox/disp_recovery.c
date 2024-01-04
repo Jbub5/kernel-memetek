@@ -820,6 +820,10 @@ next:		if(!atomic_read(&lcm_ready)){
 	return 0;
 }
 
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+extern int32_t nvt_update_firmware(char *firmware_name);
+#endif
+
 /* ESD RECOVERY */
 int primary_display_esd_recovery(void)
 {
@@ -889,6 +893,13 @@ int primary_display_esd_recovery(void)
 	/*after dsi_stop, we should enable the dsi basic irq.*/
 	dsi_basic_irq_enable(DISP_MODULE_DSI0, NULL);
 	disp_lcm_suspend(primary_get_lcm());
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	if (primary_get_lcm()->drv->suspend_power) {
+		primary_get_lcm()->drv->suspend_power();
+	} else {
+		printk("[%s]: ESD recovery,lcm suspend power fail!\n", __func__);
+	}
+#endif
 	DISPCHECK("[POWER]lcm suspend[end]\n");
 
 	mmprofile_log_ex(mmp_r, MMPROFILE_FLAG_PULSE, 0, 7);
@@ -938,6 +949,21 @@ int primary_display_esd_recovery(void)
 		bdg_tx_set_mode(DISP_BDG_DSI0, NULL, get_bdg_tx_mode());
 		bdg_tx_start(DISP_BDG_DSI0, NULL);
 	}
+
+#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	if (!(strcmp((primary_get_lcm()->drv->name), "nt36672A_fhdp_dsi_vdo_tianma_lcm_drv")))
+		nvt_update_firmware("novatek_ts_fw.bin");
+	else if (!(strcmp((primary_get_lcm()->drv->name), "nt36672A_fhdp_dsi_vdo_tianma_lcm_drv_G6")))
+		nvt_update_firmware("novatek_ts_g6_fw.bin");
+	else if (!(strcmp((primary_get_lcm()->drv->name), "nt36672A_fhdp_dsi_vdo_tianma_j19_lcm_drv")))
+		nvt_update_firmware("nvt_tm_fw.bin");
+	else if (!(strcmp((primary_get_lcm()->drv->name), "nt36672A_fhdp_dsi_vdo_dijing_j19_lcm_drv")))
+		nvt_update_firmware("nvt_dj_fw.bin");
+	else if (!(strcmp((primary_get_lcm()->drv->name), "nt36672D_fhdp_dsi_vdo_dijing_j19_lcm_drv")))
+		nvt_update_firmware("nvt_dj_72d_fw.bin");
+	else if (!(strcmp((primary_get_lcm()->drv->name), "nt36672D_fhdp_dsi_vdo_tianma_lcm_drv")))
+		nvt_update_firmware("novatek_ts_72d_fw.bin");
+#endif
 
 	DISPDBG("[ESD]start dpmgr path[begin]\n");
 	if (disp_partial_is_support()) {
