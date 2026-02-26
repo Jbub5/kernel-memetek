@@ -41,7 +41,7 @@
 #endif
 #define FTS_INI_FILE_PATH                       "/data/vendor/focaltech/"
 /*K19S coad for HQ-158437 by gaoxue at 2021/10/19 start*/
-#define FTS_INI_FILE_NAME               "Conf_MultipleTest.ini"
+#define FTS_INI_FILE_NAME               "Conf_MultipleTest_selene.ini"
 /*K19S coad for HQ-158437 by gaoxue at 2021/10/19 end*/
 #define FTS_ITO_RESULT_PATH             "/sdcard/Download/fts_"
 #define FTS_CSV_FILE_NAME					   "testdata.csv"
