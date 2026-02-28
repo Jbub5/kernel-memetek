@@ -906,7 +906,6 @@ struct FUELGAUGE_PROFILE_STRUCT fg_profile_t0[TOTAL_BATTERY_NUMBER][100] = {
 		{29459,  33091, 1536},
 		{29760,  29420, 8600}
 	}
-
 };
 
 /* T1 */
@@ -1421,7 +1420,6 @@ struct FUELGAUGE_PROFILE_STRUCT fg_profile_t1[TOTAL_BATTERY_NUMBER][100] = {
 		{29459,  28212, 5733},
 		{29760,  28180, 5625}
 	}
-
 };
 
 /* T2 */
@@ -1936,7 +1934,6 @@ struct FUELGAUGE_PROFILE_STRUCT fg_profile_t2[TOTAL_BATTERY_NUMBER][100] = {
 		{29459,  30540, 11925},
 		{29760,  30540, 11925}
 	}
-	
 };
 
 /* T3 */
@@ -2965,7 +2962,6 @@ struct FUELGAUGE_PROFILE_STRUCT fg_profile_t4[TOTAL_BATTERY_NUMBER][100] = {
 		{29459,  30950, 13150},
 		{29760,  30950, 13150}
 	},
-
 };
 
 /* T5 */
@@ -3430,7 +3426,6 @@ struct FUELGAUGE_PROFILE_STRUCT fg_profile_t5[TOTAL_BATTERY_NUMBER][90] = {
 		{29604, 31200, 11603},
 		{29940, 31200, 11605}
 	}
-
 };
 
 /* T6 */
@@ -4823,7 +4818,6 @@ struct FUELGAUGE_PROFILE_STRUCT fg_profile_t8[TOTAL_BATTERY_NUMBER][90] = {
 		{29604, 31200, 11603},
 		{29940, 31200, 11608}
 	}
-
 };
 
 /* T9 */
